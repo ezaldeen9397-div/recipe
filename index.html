@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>منصة سند التعليمية | المضلع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<style>
+*{box-sizing:border-box}body{font-family:Tajawal,sans-serif;font-size:20px;line-height:1.7;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);color:#1e293b;overflow-x:hidden}
+input,textarea{font-size:20px!important;user-select:text}button{cursor:pointer}.btn{box-shadow:0 5px 0 #0369a1}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0369a1}
+#drawing-canvas{touch-action:none;background:#fff;background-image:radial-gradient(#cbd5e1 1.5px,transparent 1.5px);background-size:20px 20px}
+.hidden{display:none!important}.card{background:white;border:1px solid #dbeafe;border-radius:24px;padding:24px;box-shadow:0 8px 24px #0f172a12}
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+<header class="bg-gradient-to-l from-sky-800 via-sky-700 to-teal-700 text-white shadow-lg sticky top-0 z-40">
+ <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3"><div class="bg-white/20 p-3 rounded-2xl"><i class="fa-solid fa-shapes text-2xl text-amber-300"></i></div><div><h1 class="font-black text-2xl text-amber-300">منصة سند التعليمية</h1><p class="text-sky-100">الدرس الأول (٣ - ١): المضلع</p></div></div>
+  <div class="flex items-center gap-2"><div id="student-badge" class="hidden bg-sky-900/60 px-3 py-2 rounded-xl text-sm"><span id="header-student-name"></span> <b id="header-score" class="text-amber-300">٠ نقطة</b></div><button onclick="openTeacherLoginModal()" class="bg-amber-400 text-slate-900 font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-chalkboard-user"></i> لوحة المعلم</button></div>
+ </div>
+</header>
+
+<div id="teacher-help-banner" class="hidden max-w-4xl mx-auto w-full px-4 mt-4">
+ <div class="bg-amber-100 border-r-8 border-amber-500 text-amber-950 p-4 rounded-2xl flex justify-between gap-3"><div><b>رسالة توجيه من معلمك:</b><p id="teacher-help-text"></p></div><button onclick="dismissTeacherHelp()"><i class="fa-solid fa-xmark"></i></button></div>
+</div>
+
+<main class="flex-grow max-w-5xl mx-auto w-full px-4 py-6">
+<section id="welcome-screen" class="card text-center max-w-2xl mx-auto mt-4">
+ <div class="w-24 h-24 bg-sky-100 text-sky-700 rounded-3xl flex items-center justify-center mx-auto mb-5"><i class="fa-solid fa-draw-polygon text-5xl"></i></div>
+ <h2 class="text-3xl font-black text-sky-900">أهلاً بك في رحلة إتقان الهندسة!</h2>
+ <p class="text-slate-600 my-3">الدرس الأول (٣ - ١): <b class="text-sky-700">المضلع</b> — الصف الأول المتوسط</p>
+ <div class="bg-sky-50 rounded-2xl p-5 mb-6 text-right border border-sky-200"><b class="text-sky-900">المفاهيم والمهارات المستهدفة:</b><ul class="list-disc list-inside text-lg"><li>تعريف المضلع وعناصره وتسميته.</li><li>التمييز بين المضلع المنتظم وغير المنتظم.</li><li>التفريق بين المضلع المحدب والمقعر.</li></ul></div>
+ <div class="text-right mb-5"><label for="student-fullname" class="block font-extrabold mb-2">اكتب اسمك الرباعي كاملاً للبدء:</label><input id="student-fullname" class="w-full px-4 py-4 rounded-2xl border-2 border-sky-200 bg-slate-50 font-bold" placeholder="مثال: أحمد محمد علي عثمان"><p id="name-error" class="hidden text-red-600 font-bold mt-2">يرجى كتابة أربعة أسماء على الأقل.</p></div>
+ <button onclick="startStudentSession()" class="w-full bg-sky-600 text-white font-black py-4 rounded-2xl text-xl btn">ابدأ التحدي التعليمي الآن <i class="fa-solid fa-arrow-left"></i></button>
+</section>
+
+<section id="game-screen" class="hidden space-y-5">
+ <div class="card">
+  <div class="flex flex-wrap justify-between gap-3 mb-3"><b id="level-indicator" class="text-sky-900">المستوى ١ من ٧</b><button id="ask-help-btn" onclick="requestHelpFromTeacher()" class="bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-xl">✋ اطلب مساعدة المعلم</button></div>
+  <div class="w-full bg-slate-200 rounded-full h-4"><div id="progress-bar" class="bg-gradient-to-l from-teal-500 to-sky-600 h-4 rounded-full" style="width:14%"></div></div>
+ </div>
+ <div class="card">
+  <div class="flex flex-wrap justify-between gap-2 border-b pb-3 mb-4"><b id="level-badge" class="bg-sky-100 text-sky-800 px-3 py-1 rounded-xl"></b><span id="skill-badge" class="text-slate-500 text-base"></span></div>
+  <div id="question-container" class="space-y-4 font-bold"></div>
+  <div id="interaction-container" class="mt-5 space-y-4"></div>
+  <div class="mt-7 pt-5 border-t-2 border-dashed">
+   <div class="flex flex-wrap justify-between gap-2 mb-3"><b>لوحة الكتابة والرسم اليدوي:</b><div class="flex gap-2"><button onclick="setPenColor('#0f172a')" class="w-8 h-8 rounded-full bg-slate-900" title="أسود"></button><button onclick="setPenColor('#0284c7')" class="w-8 h-8 rounded-full bg-sky-600" title="أزرق"></button><button onclick="setPenColor('#dc2626')" class="w-8 h-8 rounded-full bg-red-600" title="أحمر"></button><button onclick="clearCanvas()" class="bg-slate-200 px-3 rounded-xl text-base">مسح اللوحة</button></div></div>
+   <div class="h-56 border-2 border-sky-200 rounded-2xl overflow-hidden"><canvas id="drawing-canvas" class="w-full h-full block"></canvas></div>
+  </div>
+  <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl font-bold"></div>
+  <div class="mt-5 flex flex-wrap gap-3"><button id="submit-answer-btn" onclick="checkCurrentLevel()" class="flex-1 bg-teal-600 text-white font-black py-4 px-6 rounded-2xl">تحقق من إجابتي ✓</button><button id="next-level-btn" onclick="goToNextLevel()" class="hidden flex-1 bg-sky-600 text-white font-black py-4 px-6 rounded-2xl">المستوى التالي ←</button></div>
+ </div>
+</section>
+
+<section id="result-screen" class="hidden card max-w-3xl mx-auto">
+ <div class="text-center mb-7"><i class="fa-solid fa-trophy text-amber-500 text-6xl"></i><h2 class="text-3xl font-black text-sky-900 mt-3">أحسنت! أتممت جميع المستويات</h2><p id="result-student-name" class="text-teal-700 font-bold"></p></div>
+ <div class="grid sm:grid-cols-3 gap-3 text-center mb-6"><div class="bg-sky-50 p-4 rounded-2xl"><b>الدرجة النهائية</b><p id="final-score-display" class="text-3xl text-sky-700 font-black"></p></div><div class="bg-teal-50 p-4 rounded-2xl"><b>مستوى الإتقان</b><p id="mastery-level-display" class="text-xl text-teal-700 font-black"></p></div><div class="bg-amber-50 p-4 rounded-2xl"><b>المستويات المنجزة</b><p class="text-3xl text-amber-600 font-black">٧ / ٧</p></div></div>
+ <div class="bg-slate-50 p-5 rounded-2xl mb-5"><b class="text-sky-900">معايير إتقان درس المضلع:</b><ul id="mastery-checklist" class="list-disc list-inside mt-2 space-y-2"></ul></div>
+ <button onclick="location.reload()" class="w-full bg-sky-600 text-white font-black py-4 rounded-2xl">إعادة التدريب من جديد</button>
+</section>
+
+<section id="teacher-dashboard" class="hidden card space-y-5">
+ <div class="flex flex-wrap justify-between gap-3"><div><h2 class="text-2xl font-black">لوحة تحكم المعلم</h2><p class="text-slate-600 text-base">متابعة الطلاب والرد على طلبات المساعدة.</p></div><button onclick="closeTeacherDashboard()" class="bg-slate-200 px-4 py-2 rounded-xl">عودة</button></div>
+ <div class="flex flex-wrap gap-2"><button onclick="openStandaloneStudentView()" class="bg-sky-700 text-white px-4 py-2 rounded-xl">فتح رابط الطالب</button><button onclick="copyShareLink()" class="bg-teal-600 text-white px-4 py-2 rounded-xl">نسخ رابط المشاركة</button></div>
+ <label class="block font-bold text-sky-900">رابط الطالب المباشر</label><div class="flex flex-col sm:flex-row gap-2"><input id="direct-student-share-link" readonly class="flex-1 p-3 border rounded-xl" dir="ltr"><a id="direct-student-open-anchor" target="_blank" rel="noopener noreferrer" class="bg-sky-700 text-white px-4 py-3 rounded-xl text-center">دخول فوري</a></div>
+ <div class="grid sm:grid-cols-3 gap-3 text-center"><div class="bg-sky-50 p-3 rounded-xl">الطلاب <b id="stat-total-students">٠</b></div><div class="bg-rose-50 p-3 rounded-xl">طلبات المساعدة <b id="stat-help-requests">٠</b></div><div class="bg-teal-50 p-3 rounded-xl">أتموا التدريب <b id="stat-completed">٠</b></div></div>
+ <div id="students-list-container" class="space-y-3"></div>
+</section>
+</main>
+
+<div id="teacher-login-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-md w-full p-6">
+ <h3 class="text-2xl font-black mb-2">دخول لوحة المعلم</h3><p class="text-sm text-slate-600 mb-3">الرمز الافتراضي التجريبي: 1234. غيّره قبل مشاركة الموقع.</p>
+ <input type="password" id="teacher-pin-input" placeholder="رمز المعلم" class="w-full p-3 border-2 rounded-xl text-center mb-3"><p id="pin-error" class="hidden text-red-600 mb-2">رمز الدخول غير صحيح.</p>
+ <div class="flex gap-2"><button onclick="verifyTeacherPin()" class="flex-1 bg-sky-600 text-white p-3 rounded-xl">دخول</button><button onclick="closeTeacherLoginModal()" class="bg-slate-200 px-4 rounded-xl">إلغاء</button></div>
+</div></div>
+<div id="send-help-modal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4"><div class="bg-white rounded-3xl max-w-lg w-full p-6">
+ <h3 class="text-xl font-black mb-2">إرسال مساعدة للطالب</h3><p id="target-student-name" class="text-sky-700 font-bold mb-3"></p><textarea id="teacher-message-input" rows="3" class="w-full p-3 border-2 rounded-xl mb-3" placeholder="اكتب التوجيه أو التلميح..."></textarea>
+ <div class="flex gap-2"><button onclick="submitTeacherHelpMessage()" class="flex-1 bg-teal-600 text-white p-3 rounded-xl">إرسال</button><button onclick="closeSendHelpModal()" class="bg-slate-200 px-4 rounded-xl">إلغاء</button></div>
+</div></div>
+<div id="toast-notification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl z-50"><span id="toast-text"></span></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {getFirestore,doc,setDoc,onSnapshot,collection} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* ضع إعدادات مشروع Firebase الحقيقي هنا بعد إنشائه. اتركها null للتشغيل المحلي فقط. */
+const firebaseConfig = null;
+const appId = "sanad-edu-polygon";
+let db=null, auth=null, currentUser=null, cloudReady=false;
+let resolveReady;
+const ready = new Promise(resolve => resolveReady=resolve);
+
+async function initCloud(){
+ try{
+  if(!firebaseConfig){resolveReady();return;}
+  const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+  await signInAnonymously(auth);
+  onAuthStateChanged(auth,user=>{currentUser=user;cloudReady=!!user;resolveReady();});
+ }catch(e){console.warn("Firebase غير متاح؛ سيعمل الموقع محلياً.",e);resolveReady();}
+}
+window.sanadCloud={
+ ready,
+ getContext:()=>({db,auth,currentUser,isCloudReady:cloudReady,appId}),
+ syncStudent:async s=>{
+  if(!cloudReady||!db||!currentUser||!s?.id)return;
+  await setDoc(doc(db,"artifacts",appId,"public","data","students",s.id),{
+   id:s.id,fullName:s.fullName,currentLevel:s.currentLevelIndex+1,score:s.score,
+   needsHelp:s.needsHelp,completed:s.completed,lastAnswerText:s.lastAnswerText||"",
+   lastCanvasSnapshot:s.lastCanvasSnapshot||"",teacherMessage:s.teacherMessage||"",
+   updatedAt:Date.now()
+  },{merge:true});
+ },
+ watchStudent:(id,cb)=>{
+  if(!cloudReady||!db||!id)return ()=>{};
+  return onSnapshot(doc(db,"artifacts",appId,"public","data","students",id),snap=>{if(snap.exists())cb(snap.data());},console.warn);
+ },
+ watchAllStudents:(cb,err)=>{
+  if(!cloudReady||!db)return null;
+  return onSnapshot(collection(db,"artifacts",appId,"public","data","students"),snap=>cb(snap.docs.map(d=>d.data())),err);
+ },
+ sendHelpToStudent:async(id,msg)=>{
+  if(!cloudReady||!db||!id)return false;
+  await setDoc(doc(db,"artifacts",appId,"public","data","students",id),{teacherMessage:msg,needsHelp:false,updatedAt:Date.now()},{merge:true});
+  return true;
+ }
+};
+initCloud();
+</script>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const arabicDigits=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function toArabicDigits(v){return String(v).replace(/\d/g,d=>arabicDigits[Number(d)]);}
+function normalizeText(v){let s=String(v||'').trim();arabicDigits.forEach((d,i)=>s=s.replaceAll(d,String(i)));return s.replace(/\s+/g,' ');}
+function normArabic(v){return normalizeText(v).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(msg){$('toast-text').textContent=msg;$('toast-notification').classList.remove('hidden');setTimeout(()=>$('toast-notification').classList.add('hidden'),3200);}
+function sound(type){try{if(!window.Tone)return;Tone.start();let s=new Tone.Synth().toDestination();s.triggerAttackRelease(type==='success'?'C5':type==='error'?'A3':'G4','8n');}catch(e){}}
+
+const levels=[
+{title:"المستوى الأول: فهم المفهوم",skill:"التمييز بين المضلعات المنتظمة وغير المنتظمة",type:"mcq",prompt:"أيُّ الأشكال الآتية يُعدّ مضلعاً منتظماً؟",options:["المستطيل","المعين","المثلث متساوي الأضلاع","متوازي الأضلاع"],correct:2,explain:"المضلع المنتظم أضلاعه متساوية وزواياه الداخلية متساوية معاً."},
+{title:"المستوى الثاني: إكمال خطوات الحل",skill:"تحديد خصائص المضلع",type:"fill",prompt:"أكمل الجدول: عدد أضلاع المضلع يساوي عدد زواياه الداخلية.",explain:"عدد أضلاع المضلع يساوي عدد زواياه الداخلية."},
+{title:"المستوى الثالث: ترتيب الخطوات",skill:"التسلسل المنطقي",type:"order",prompt:"رتّب الخطوات للتحقق من أن الشكل خماسي منتظم:",steps:["التأكد من أنه شكل مستوٍ مغلق يتكون من قطع مستقيمة.","عدّ الأضلاع والزوايا: خمسة أضلاع وخمس زوايا.","التحقق من تساوي أطوال الأضلاع وقياسات الزوايا.","الحكم بأنه مضلع خماسي منتظم."],explain:"نبدأ بالتحقق من شروط المضلع، ثم نعد الأضلاع، ثم نتحقق من التساوي."},
+{title:"المستوى الرابع: الحل الموجّه",skill:"خصائص المضلع السداسي المنتظم",type:"guided",prompt:"سداسي منتظم أ ب جـ د هـ و، طول الضلع (أ ب) يساوي ٤ سم. أجب:",svg:'<svg viewBox="0 0 240 200" class="w-60 h-48 mx-auto"><polygon points="120,20 190,60 190,140 120,180 50,140 50,60" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/><g font-size="17" fill="#0f172a" font-weight="bold"><text x="112" y="14">أ</text><text x="198" y="63">ب</text><text x="198" y="146">جـ</text><text x="115" y="198">د</text><text x="30" y="146">هـ</text><text x="32" y="63">و</text></g></svg>',hints:["عدّ الرؤوس الستة لمعرفة عدد الأضلاع.","في المضلع المنتظم جميع الأضلاع متساوية.","إذن طول كل ضلع يساوي ٤ سم."],explain:"للسداسي ٦ أضلاع، وجميع أضلاعه متساوية؛ إذن الطول ٤ سم."},
+{title:"المستوى الخامس: الحل المستقل",skill:"التمييز بين المحدب والمقعر",type:"independent",prompt:"الشكل (١) محدب، والشكل (٢) به تجويف للداخل. حدّد نوع كل منهما وسبب ذلك.",svg:'<div class="grid grid-cols-2 gap-3 text-center"><div><svg viewBox="0 0 200 150" class="w-full h-36"><polygon points="100,10 180,60 145,135 55,135 20,60" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/></svg><b>الشكل (١)</b></div><div><svg viewBox="0 0 200 150" class="w-full h-36"><polygon points="25,20 175,20 175,130 100,80 25,130" fill="#fef3c7" stroke="#b45309" stroke-width="3"/></svg><b>الشكل (٢)</b></div></div>',explain:"الأول محدب لأن زواياه الداخلية أقل من ١٨٠°، والثاني مقعر لوجود زاوية منعكسة أكبر من ١٨٠°."},
+{title:"المستوى السادس: اكتشاف الأخطاء",skill:"تصحيح المفاهيم الخاطئة",type:"errors",prompt:"اكتشف الخطأين في العبارة: «المعين والمستطيل مضلعان منتظمان؛ لأن المعين أضلاعه متساوية والمستطيل زواياه متساوية، وأصغر مضلع هو الشكل الرباعي».",explain:"المعين والمستطيل ليسا منتظمين بالضرورة؛ فالانتظام يتطلب تساوي الأضلاع والزوايا معاً. وأصغر مضلع هو المثلث."},
+{title:"المستوى السابع: مسائل متنوعة وجديدة",skill:"توظيف المفاهيم",type:"transfer",prompt:"نافذة على شكل مضلع له ٧ زوايا داخلية، وإحدى زواياه قياسها ٢١٠°.",explain:"هو مضلع سباعي مقعر، ولا يمكن أن يكون منتظماً لأن إحدى زواياه أكبر من ١٨٠° بينما زوايا المضلع المنتظم متساوية."}
+];
+
+let studentState={id:null,fullName:"",currentLevelIndex:0,score:0,levelScores:Array(7).fill(0),attemptsPerLevel:Array(7).fill(0),needsHelp:false,teacherMessage:"",completed:false,lastCanvasSnapshot:"",lastAnswerText:""};
+let selectedMcq=null,selectedOrder=[],hintCount=0,canvas=null,ctx=null,penColor='#0f172a',drawing=false,studentUnsub=null,teacherUnsub=null,targetStudentId=null;
+const teacherPIN="1234"; // رمز تجريبي فقط، لا يصلح لحماية لوحة المعلم في موقع منشور.
+
+function getCleanStudentUrl(){const u=new URL(location.href);u.search='';u.hash='student-entry';return u.href;}
+function refreshShare(){const u=getCleanStudentUrl();if($('direct-student-share-link'))$('direct-student-share-link').value=u;if($('direct-student-open-anchor'))$('direct-student-open-anchor').href=u;return u;}
+window.addEventListener('DOMContentLoaded',()=>{refreshShare();enterStudentView();});
+window.addEventListener('hashchange',()=>{if(location.hash==='#student-entry')enterStudentView();});
+function enterStudentView(){
+ ['teacher-login-modal','send-help-modal','teacher-dashboard','game-screen','result-screen'].forEach(id=>$(id).classList.add('hidden'));
+ $('welcome-screen').classList.remove('hidden');
+ if(studentState.fullName){$('welcome-screen').classList.add('hidden');if(studentState.completed)showResults();else $('game-screen').classList.remove('hidden');}
+}
+window.startStudentSession=async function(){
+ const name=$('student-fullname').value.trim(),parts=name.split(/\s+/).filter(Boolean);
+ if(parts.length<4){$('name-error').classList.remove('hidden');sound('error');return;}
+ $('name-error').classList.add('hidden');studentState.fullName=name;
+ if(window.sanadCloud){await window.sanadCloud.ready;const c=window.sanadCloud.getContext();studentState.id=c.currentUser?.uid||('stu_'+Date.now()+'_'+Math.random().toString(36).slice(2,8));}
+ else studentState.id='stu_'+Date.now();
+ $('header-student-name').textContent=name;$('student-badge').classList.remove('hidden');
+ $('welcome-screen').classList.add('hidden');$('game-screen').classList.remove('hidden');initCanvas();renderLevel(0);await syncStudent();listenForTeacherMessages();
+};
+async function syncStudent(){
+ if(!studentState.id)return;
+ try{if(canvas){const t=document.createElement('canvas');t.width=240;t.height=120;t.getContext('2d').drawImage(canvas,0,0,240,120);studentState.lastCanvasSnapshot=t.toDataURL('image/jpeg',.45);}await window.sanadCloud?.syncStudent(studentState);}catch(e){console.warn(e);}
+}
+function listenForTeacherMessages(){studentUnsub?.();studentUnsub=window.sanadCloud?.watchStudent(studentState.id,data=>{if(data.teacherMessage&&data.teacherMessage!==studentState.teacherMessage){studentState.teacherMessage=data.teacherMessage;$('teacher-help-text').textContent=data.teacherMessage;$('teacher-help-banner').classList.remove('hidden');sound('success');}});}
+window.dismissTeacherHelp=()=>$('teacher-help-banner').classList.add('hidden');
+window.requestHelpFromTeacher=async()=>{studentState.needsHelp=true;$('ask-help-btn').textContent='تم إرسال طلبك للمعلم';await syncStudent();toast('تم إرسال طلب المساعدة إذا كان الاتصال السحابي مفعلاً.');};
+
+function renderLevel(i){
+ const l=levels[i];selectedMcq=null;selectedOrder=[];hintCount=0;studentState.needsHelp=false;
+ $('level-indicator').textContent=`المستوى ${toArabicDigits(i+1)} من ٧`;$('progress-bar').style.width=((i+1)/7*100)+'%';$('level-badge').textContent=l.title;$('skill-badge').textContent='المهارة: '+l.skill;
+ $('feedback-box').classList.add('hidden');$('submit-answer-btn').classList.remove('hidden');$('next-level-btn').classList.add('hidden');$('ask-help-btn').textContent='✋ اطلب مساعدة المعلم';clearCanvas();
+ $('question-container').innerHTML=`<p class="text-xl">${escapeHTML(l.prompt)}</p>${l.svg||''}`;
+ const c=$('interaction-container');c.innerHTML='';
+ if(l.type==='mcq'){
+  l.options.forEach((o,j)=>{const b=document.createElement('button');b.type='button';b.className='mcq-btn block w-full text-right p-4 rounded-xl border-2 border-slate-200 bg-slate-50 mb-2';b.textContent=`${toArabicDigits(j+1)}. ${o}`;b.onclick=()=>{selectedMcq=j;document.querySelectorAll('.mcq-btn').forEach((x,k)=>x.classList.toggle('border-sky-600',k===j));};c.appendChild(b);});
+ }else if(l.type==='fill'){
+  c.innerHTML='<p class="font-bold mb-3">اكتب العدد الصحيح في كل فراغ:</p><div class="grid sm:grid-cols-3 gap-3"><label>زوايا الخماسي<input id="f1" class="w-full p-3 border-2 rounded-xl" placeholder="العدد"></label><label>أضلاع الثماني<input id="f2" class="w-full p-3 border-2 rounded-xl" placeholder="العدد"></label><label>زوايا الثماني<input id="f3" class="w-full p-3 border-2 rounded-xl" placeholder="العدد"></label></div>';
+ }else if(l.type==='order'){
+  const shuffled=[...l.steps].map((v,j)=>({v,j})).sort(()=>Math.random()-.5);c.innerHTML='<p class="mb-2">اضغط الخطوات بالترتيب الصحيح:</p><div id="order-picked" class="bg-amber-50 p-3 rounded-xl mb-3 min-h-12">الترتيب الذي اخترته سيظهر هنا.</div>';
+  shuffled.forEach(({v,j})=>{const b=document.createElement('button');b.className='block w-full text-right p-3 border-2 rounded-xl mb-2';b.textContent=v;b.onclick=()=>{if(selectedOrder.includes(j))return;selectedOrder.push(j);b.disabled=true;b.classList.add('opacity-40');$('order-picked').textContent=selectedOrder.map(x=>toArabicDigits(selectedOrder.indexOf(x)+1)+'. '+l.steps[x]).join(' | ');};c.appendChild(b);});
+  const reset=document.createElement('button');reset.className='text-rose-700 underline';reset.textContent='إعادة الترتيب';reset.onclick=()=>renderLevel(i);c.appendChild(reset);
+ }else if(l.type==='guided'){
+  c.innerHTML=`<div class="grid sm:grid-cols-2 gap-3"><label>عدد الأضلاع<input id="g1" class="w-full p-3 border-2 rounded-xl" placeholder="العدد"></label><label>طول الضلع (د هـ)<input id="g2" class="w-full p-3 border-2 rounded-xl" placeholder="بالسنتيمتر"></label></div><div class="bg-amber-50 p-4 rounded-xl mt-4"><button id="hint-btn" class="bg-amber-400 px-3 py-2 rounded-xl font-bold">اطلب تلميحاً (٠/٣)</button><ul id="hints-list" class="mt-2 list-disc list-inside"></ul></div>`;
+  $('hint-btn').onclick=()=>{if(hintCount<l.hints.length){const li=document.createElement('li');li.textContent=l.hints[hintCount++];$('hints-list').appendChild(li);$('hint-btn').textContent=`اطلب تلميحاً (${toArabicDigits(hintCount)}/٣)`;}};
+ }else if(l.type==='independent'){
+  c.innerHTML='<div class="grid sm:grid-cols-2 gap-3"><label>نوع الشكل (١)<input id="i1" class="w-full p-3 border-2 rounded-xl" placeholder="محدب أو مقعر"></label><label>نوع الشكل (٢)<input id="i2" class="w-full p-3 border-2 rounded-xl" placeholder="محدب أو مقعر"></label></div><label class="block mt-3">السبب العلمي<textarea id="ir" class="w-full p-3 border-2 rounded-xl" rows="2"></textarea></label>';
+ }else if(l.type==='errors'){
+  c.innerHTML='<label class="block mb-3">تصحيح الخطأ الأول: المعين والمستطيل ليسا منتظمين بالضرورة، لأن الانتظام يتطلب تساوي الأضلاع والزوايا معاً.<textarea id="e1" rows="2" class="w-full p-3 border-2 rounded-xl mt-2"></textarea></label><label class="block">تصحيح الخطأ الثاني: أصغر مضلع هو المثلث وليس الشكل الرباعي.<textarea id="e2" rows="2" class="w-full p-3 border-2 rounded-xl mt-2"></textarea></label>';
+ }else if(l.type==='transfer'){
+  c.innerHTML='<label class="block mb-3">١) اسم المضلع:<input id="t1" class="w-full p-3 border-2 rounded-xl"></label><label class="block mb-3">٢) محدب أم مقعر؟<input id="t2" class="w-full p-3 border-2 rounded-xl"></label><label class="block">٣) هل يمكن أن يكون منتظماً؟ ولماذا؟<textarea id="t3" rows="2" class="w-full p-3 border-2 rounded-xl mt-2"></textarea></label>';
+ }
+}
+function val(id){return normalizeText($(id)?.value||'');}
+function answerText(){return [...$('interaction-container').querySelectorAll('input,textarea')].map(x=>x.value.trim()).filter(Boolean).join(' | ');}
+window.checkCurrentLevel=async()=>{
+ const i=studentState.currentLevelIndex,l=levels[i];let ok=false,ans='';
+ if(l.type==='mcq'){if(selectedMcq===null){toast('اختر إجابة أولاً.');return;}ok=selectedMcq===l.correct;ans=l.options[selectedMcq];}
+ else if(l.type==='fill'){ok=val('f1')==='5'&&val('f2')==='8'&&val('f3')==='8';ans=answerText();}
+ else if(l.type==='order'){ok=selectedOrder.length===4&&selectedOrder.every((v,j)=>v===j);ans=selectedOrder.map(x=>l.steps[x]).join(' ← ');}
+ else if(l.type==='guided'){ok=val('g1')==='6'&&val('g2')==='4';ans=answerText();}
+ else if(l.type==='independent'){const a=normArabic(val('i1')),b=normArabic(val('i2')),r=normArabic(val('ir'));ok=a.includes('محدب')&&b.includes('مقعر')&&(r.includes('١٨٠')||r.includes('180')||r.includes('منعكس')||r.includes('اكبر'));ans=answerText();}
+ else if(l.type==='errors'){const a=normArabic(val('e1')),b=normArabic(val('e2'));ok=(a.includes('غير منتظم')||a.includes('ليس منتظم')||a.includes('تساوي الاضلاع')||a.includes('الاضلاع والزوايا'))&&(b.includes('مثلث')||b.includes('ثلاث'));ans=answerText();}
+ else {const a=normArabic(val('t1')),b=normArabic(val('t2')),c=normArabic(val('t3'));ok=(a.includes('سباعي'))&&b.includes('مقعر')&&(c.includes('لا')||c.includes('غير'))&&(c.includes('متساوي')||c.includes('٢١٠')||c.includes('210')||c.includes('١٨٠')||c.includes('180'));ans=answerText();}
+ studentState.attemptsPerLevel[i]++;studentState.lastAnswerText=ans||'إجابة عبر التفاعل';
+ const box=$('feedback-box');box.classList.remove('hidden');
+ if(ok){const earned=Math.max(6,10-(studentState.attemptsPerLevel[i]-1)*2);if(!studentState.levelScores[i]){studentState.levelScores[i]=earned;studentState.score+=earned;}$('header-score').textContent=toArabicDigits(studentState.score)+' نقطة';box.className='mt-5 p-4 rounded-2xl bg-teal-50 border-2 border-teal-500 text-teal-950';box.innerHTML='<b class="text-teal-700">إجابة صحيحة! أحسنت.</b><p>'+escapeHTML(l.explain)+'</p>'; $('submit-answer-btn').classList.add('hidden');$('next-level-btn').classList.remove('hidden');$('next-level-btn').textContent=i===6?'عرض النتيجة والتقييم النهائي 🏆':'الانتقال للمستوى التالي ←';sound('success');}
+ else{box.className='mt-5 p-4 rounded-2xl bg-rose-50 border-2 border-rose-400 text-rose-950';box.textContent='حاول مرة أخرى. راجع السؤال، ويمكنك استخدام لوحة الرسم أو طلب مساعدة المعلم.';sound('error');}
+ await syncStudent();
+};
+window.goToNextLevel=async()=>{if(studentState.currentLevelIndex<6){studentState.currentLevelIndex++;renderLevel(studentState.currentLevelIndex);window.scrollTo({top:0,behavior:'smooth'});await syncStudent();}else{studentState.completed=true;await syncStudent();showResults();}};
+function showResults(){
+ $('game-screen').classList.add('hidden');$('welcome-screen').classList.add('hidden');$('result-screen').classList.remove('hidden');
+ $('result-student-name').textContent='الطالب المتميز: '+studentState.fullName;$('final-score-display').textContent=toArabicDigits(studentState.score)+' / ٧٠';
+ $('mastery-level-display').textContent=studentState.score<50?'متقن جيد 👍':studentState.score<62?'متقن متقدم ⭐':'متقن بامتياز 🌟';
+ $('mastery-checklist').innerHTML=['تعريف المضلع بأنه شكل مستوٍ مغلق يتكون من ثلاثة أضلاع فأكثر.','تسمية المضلع بعدد أضلاعه وزواياه.','التمييز بين المضلع المنتظم وغير المنتظم.','التفريق بين المضلع المحدب والمقعر.','توظيف خصائص المضلعات في حل المشكلات.'].map(x=>'<li>'+escapeHTML(x)+'</li>').join('');
+}
+
+function initCanvas(){
+ canvas=$('drawing-canvas');if(canvas.dataset.ready)return;canvas.dataset.ready='1';ctx=canvas.getContext('2d');resizeCanvas();
+ new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+ const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+ canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+ canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.strokeStyle=penColor;ctx.lineWidth=3.5;ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke();});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>{if(drawing){drawing=false;syncStudent();}}));
+}
+function resizeCanvas(){if(!canvas)return;const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;old.getContext('2d').drawImage(canvas,0,0);const r=canvas.parentElement.getBoundingClientRect();canvas.width=Math.max(1,r.width);canvas.height=Math.max(1,r.height);ctx=canvas.getContext('2d');ctx.drawImage(old,0,0,canvas.width,canvas.height);}
+window.setPenColor=c=>penColor=c;
+window.clearCanvas=()=>{if(ctx&&canvas)ctx.clearRect(0,0,canvas.width,canvas.height);};
+
+window.openTeacherLoginModal=()=>{$('teacher-login-modal').classList.remove('hidden');$('teacher-pin-input').value='';$('pin-error').classList.add('hidden');};
+window.closeTeacherLoginModal=()=>$('teacher-login-modal').classList.add('hidden');
+window.verifyTeacherPin=()=>{if(normalizeText($('teacher-pin-input').value)===teacherPIN){closeTeacherLoginModal();openTeacherDashboard();}else $('pin-error').classList.remove('hidden');};
+function openTeacherDashboard(){
+ ['welcome-screen','game-screen','result-screen'].forEach(id=>$(id).classList.add('hidden'));$('teacher-dashboard').classList.remove('hidden');refreshShare();subscribeStudents();
+}
+window.closeTeacherDashboard=()=>{teacherUnsub?.();teacherUnsub=null;$('teacher-dashboard').classList.add('hidden');if(studentState.fullName){if(studentState.completed)showResults();else $('game-screen').classList.remove('hidden');}else $('welcome-screen').classList.remove('hidden');};
+function subscribeStudents(){
+ const ctx=window.sanadCloud?.getContext();if(!ctx?.isCloudReady){renderStudents(studentState.fullName?[studentState]:[]);return;}
+ teacherUnsub=window.sanadCloud.watchAllStudents(renderStudents,err=>{console.error(err);toast('تعذر تحميل الطلاب. راجع قواعد Firebase.');});
+}
+function renderStudents(students){
+ students.sort((a,b)=>(Number(b.needsHelp)-Number(a.needsHelp))||(b.updatedAt||0)-(a.updatedAt||0));
+ $('stat-total-students').textContent=toArabicDigits(students.length);$('stat-help-requests').textContent=toArabicDigits(students.filter(s=>s.needsHelp).length);$('stat-completed').textContent=toArabicDigits(students.filter(s=>s.completed).length);
+ const box=$('students-list-container');box.innerHTML='';
+ if(!students.length){box.textContent='لا توجد بيانات طلاب بعد. انسخ الرابط وشاركه معهم.';return;}
+ students.forEach(s=>{
+  const card=document.createElement('div');card.className='p-4 border-2 rounded-2xl bg-slate-50 flex flex-wrap justify-between gap-3';
+  const info=document.createElement('div');info.className='flex-1 min-w-0';
+  const name=document.createElement('b');name.className='block text-xl';name.textContent=s.fullName||'طالب';
+  const meta=document.createElement('p');meta.textContent=`المستوى: ${s.currentLevel||1}/٧ | النقاط: ${s.score||0} ${s.needsHelp?'| يطلب مساعدة!':''} ${s.completed?'| أتم التدريب':''}`;
+  const answer=document.createElement('p');answer.className='text-base text-slate-600 break-words';answer.textContent='آخر إجابة: '+(s.lastAnswerText||'لم يُجب بعد');
+  info.append(name,meta,answer);card.append(info);
+  if(s.lastCanvasSnapshot){const img=document.createElement('img');img.src=s.lastCanvasSnapshot;img.alt='رسم الطالب';img.className='w-36 h-20 object-contain bg-white border rounded-xl';card.append(img);}
+  const btn=document.createElement('button');btn.className='bg-sky-600 text-white px-4 py-2 rounded-xl';btn.textContent='أرسل مساعدة';btn.onclick=()=>openSendHelpModal(s.id,s.fullName);card.append(btn);box.append(card);
+ });
+}
+window.openSendHelpModal=(id,name)=>{targetStudentId=id;$('target-student-name').textContent=name||'الطالب';$('teacher-message-input').value='';$('send-help-modal').classList.remove('hidden');};
+window.closeSendHelpModal=()=>{$('send-help-modal').classList.add('hidden');targetStudentId=null;};
+window.submitTeacherHelpMessage=async()=>{
+ const msg=$('teacher-message-input').value.trim();if(!msg){toast('اكتب رسالة المساعدة أولاً.');return;}
+ let sent=false;
+ if(targetStudentId===studentState.id){studentState.teacherMessage=msg;studentState.needsHelp=false;$('teacher-help-text').textContent=msg;$('teacher-help-banner').classList.remove('hidden');sent=true;}
+ try{if(window.sanadCloud)sent=(await window.sanadCloud.sendHelpToStudent(targetStudentId,msg))||sent;}catch(e){console.error(e);}
+ closeSendHelpModal();toast(sent?'تم إرسال الرسالة.':'لم يتم الإرسال السحابي؛ تأكد من إعداد Firebase واتصال الطالب.');subscribeStudents();
+};
+window.openStandaloneStudentView=()=>{const u=refreshShare();window.open(u,'_blank','noopener,noreferrer');};
+window.copyShareLink=async()=>{
+ const u=refreshShare();try{await navigator.clipboard.writeText(u);toast('تم نسخ رابط الطالب.');}
+ catch(e){$('direct-student-share-link').focus();$('direct-student-share-link').select();toast('حدد الرابط وانسخه يدوياً.');}
+};
+</script>
+</body>
+</html>
