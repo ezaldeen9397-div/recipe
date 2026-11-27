@@ -155,7 +155,7 @@ const levels=[
 
 let studentState={id:null,fullName:"",currentLevelIndex:0,score:0,levelScores:Array(7).fill(0),attemptsPerLevel:Array(7).fill(0),needsHelp:false,teacherMessage:"",completed:false,lastCanvasSnapshot:"",lastAnswerText:""};
 let selectedMcq=null,selectedOrder=[],hintCount=0,canvas=null,ctx=null,penColor='#0f172a',drawing=false,studentUnsub=null,teacherUnsub=null,targetStudentId=null;
-const teacherPIN="1234"; // رمز تجريبي فقط، لا يصلح لحماية لوحة المعلم في موقع منشور.
+const teacherPIN="9793"; // رمز تجريبي فقط، لا يصلح لحماية لوحة المعلم في موقع منشور.
 
 function getCleanStudentUrl(){const u=new URL(location.href);u.search='';u.hash='student-entry';return u.href;}
 function refreshShare(){const u=getCleanStudentUrl();if($('direct-student-share-link'))$('direct-student-share-link').value=u;if($('direct-student-open-anchor'))$('direct-student-open-anchor').href=u;return u;}
@@ -203,7 +203,7 @@ function renderLevel(i){
  }else if(l.type==='independent'){
   c.innerHTML='<div class="grid sm:grid-cols-2 gap-3"><label>نوع الشكل (١)<input id="i1" class="w-full p-3 border-2 rounded-xl" placeholder="محدب أو مقعر"></label><label>نوع الشكل (٢)<input id="i2" class="w-full p-3 border-2 rounded-xl" placeholder="محدب أو مقعر"></label></div><label class="block mt-3">السبب العلمي<textarea id="ir" class="w-full p-3 border-2 rounded-xl" rows="2"></textarea></label>';
  }else if(l.type==='errors'){
-  c.innerHTML='<label class="block mb-3">تصحيح الخطأ الأول: المعين والمستطيل ليسا منتظمين بالضرورة، لأن الانتظام يتطلب تساوي الأضلاع والزوايا معاً.<textarea id="e1" rows="2" class="w-full p-3 border-2 rounded-xl mt-2"></textarea></label><label class="block">تصحيح الخطأ الثاني: أصغر مضلع هو المثلث وليس الشكل الرباعي.<textarea id="e2" rows="2" class="w-full p-3 border-2 rounded-xl mt-2"></textarea></label>';
+  c.innerHTML='<label class="block mb-3"تصحيح الخطأ الأول:<اً.<textarea id="e1" rows="2" class="w-full p-3 border-2 rounded-xl mt-2"></textarea></label><label class="block">:تصحيح الخطأ الثاني.<textarea id="e2" rows="2" class="w-full p-3 border-2 rounded-xl mt-2"></textarea></label>';
  }else if(l.type==='transfer'){
   c.innerHTML='<label class="block mb-3">١) اسم المضلع:<input id="t1" class="w-full p-3 border-2 rounded-xl"></label><label class="block mb-3">٢) محدب أم مقعر؟<input id="t2" class="w-full p-3 border-2 rounded-xl"></label><label class="block">٣) هل يمكن أن يكون منتظماً؟ ولماذا؟<textarea id="t3" rows="2" class="w-full p-3 border-2 rounded-xl mt-2"></textarea></label>';
  }
